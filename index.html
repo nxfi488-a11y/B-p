@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theo Dòng Sự Kiện - Profile</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #ffdde1, #a18cd1, #fbc2eb);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            padding: 20px;
+            color: #333;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 35px 28px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 15px 35px rgba(255, 105, 135, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1, h2 {
+            background: linear-gradient(90deg, #ff4b7d, #8e44ad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #d6336c;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 14px;
+            border: 2px solid #ffc2d1;
+            outline: none;
+            font-size: 1rem;
+            transition: 0.3s;
+            background: #fff9fa;
+        }
+
+        input:focus {
+            border-color: #ff4b7d;
+            box-shadow: 0 0 10px rgba(255, 75, 125, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, #ff5e8e, #ff85a2);
+            color: white;
+            box-shadow: 0 6px 15px rgba(255, 94, 142, 0.35);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 94, 142, 0.5);
+        }
+
+        .btn-secondary {
+            background: #f1f3f5;
+            color: #495057;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .btn-admin {
+            background: transparent;
+            color: #868e96;
+            font-size: 0.85rem;
+            margin-top: 18px;
+            text-decoration: underline;
+            width: auto;
+            padding: 5px 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .big-result-text {
+            font-size: 1.75rem;
+            font-weight: 700;
+            line-height: 1.4;
+            color: #d6336c;
+            padding: 20px 10px;
+            text-shadow: 0 2px 10px rgba(214, 51, 108, 0.15);
+        }
+
+        .poem-box {
+            text-align: center;
+            background: #fff5f7;
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px dashed #ff85a2;
+            max-height: 60vh;
+            overflow-y: auto;
+            line-height: 1.7;
+            font-size: 1.02rem;
+            color: #4a1525;
+            white-space: pre-line;
+        }
+
+        .admin-list {
+            text-align: left;
+            max-height: 350px;
+            overflow-y: auto;
+            margin-top: 15px;
+        }
+
+        .admin-item {
+            background: #fff0f3;
+            border-left: 4px solid #ff4b7d;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 0.92rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .del-btn {
+            background: #ff4d4f;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .loading {
+            font-size: 0.95rem;
+            color: #ff4b7d;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. MÀN HÌNH ĐĂNG NHẬP -->
+    <div id="login-screen" class="card">
+        <h1>Đăng Nhập</h1>
+        <div class="input-group">
+            <label>Tên của bạn (để lưu kết quả)</label>
+            <input type="text" id="display-name" placeholder="Nhập tên của bạn...">
+        </div>
+        <div class="input-group">
+            <label>Name (Tài khoản)</label>
+            <input type="text" id="login-user" placeholder="Nhập name...">
+        </div>
+        <div class="input-group">
+            <label>Mật khẩu</label>
+            <input type="password" id="login-pass" placeholder="Nhập mật khẩu...">
+        </div>
+        <button class="btn btn-primary" onclick="handleLogin()">Vào Hệ Thống</button>
+        <p id="login-status" class="loading hidden">Đang kết nối dữ liệu...</p>
+        <button class="btn btn-admin" onclick="showScreen('admin-login-screen')">Admin</button>
+    </div>
+
+    <!-- 2. MÀN HÌNH THEO DÒNG SỰ KIỆN -->
+    <div id="start-screen" class="card hidden">
+        <h1 style="font-size: 2rem;">Theo dòng sự kiện</h1>
+        <p style="color: #666; margin-bottom: 20px;">Chào <b id="welcome-user"></b>, hãy nhấn nút bên dưới để tiếp tục.</p>
+        <button class="btn btn-primary" onclick="showScreen('q1-screen')">Bắt đầu</button>
+    </div>
+
+    <!-- 3. CÂU HỎI 1 -->
+    <div id="q1-screen" class="card hidden">
+        <h2>You Have Boy/Girl Friend ?</h2>
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="saveChoice('YES_BF_GF')">Có</button>
+            <button class="btn btn-secondary" onclick="showScreen('q2-screen')">Chưa</button>
+        </div>
+    </div>
+
+    <!-- 4. CÂU HỎI 2 -->
+    <div id="q2-screen" class="card hidden">
+        <h2>Will you be my girlfriend/boyfriend?</h2>
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="saveChoice('ACCEPT')">Accept</button>
+            <button class="btn btn-secondary" onclick="saveChoice('NOT_AND_NOT')">Not and Not</button>
+        </div>
+    </div>
+
+    <!-- 5. MÀN HÌNH KẾT QUẢ (CỐ ĐỊNH SAU KHI CHỌN) -->
+    <div id="result-screen" class="card hidden">
+        <div id="result-content"></div>
+        <button class="btn btn-admin" style="margin-top: 25px;" onclick="logout()">Đăng xuất tài khoản</button>
+    </div>
+
+    <!-- 6. ĐĂNG NHẬP ADMIN -->
+    <div id="admin-login-screen" class="card hidden">
+        <h2>Đăng Nhập Admin</h2>
+        <div class="input-group">
+            <label>Mật khẩu quản trị</label>
+            <input type="password" id="admin-pass" placeholder="Nhập mật khẩu admin...">
+        </div>
+        <button class="btn btn-primary" onclick="handleAdminLogin()">Xác nhận</button>
+        <button class="btn btn-secondary" onclick="showScreen('login-screen')">Quay lại</button>
+    </div>
+
+    <!-- 7. BẢNG ĐIỀU KHIỂN ADMIN -->
+    <div id="admin-panel-screen" class="card hidden" style="max-width: 560px;">
+        <h2>Danh Sách Đã Chọn</h2>
+        <button class="btn btn-primary" style="padding: 8px; font-size: 0.9rem;" onclick="loadAdminData()">Làm mới dữ liệu</button>
+        <div id="admin-list" class="admin-list">Đang tải dữ liệu...</div>
+        <button class="btn btn-secondary" onclick="showScreen('login-screen')">Thoát Admin</button>
+    </div>
+
+    <script>
+        // URL Firebase Realtime Database từ ảnh của bạn
+        const DB_URL = "https://gdhdvd-206ff-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+        const POEM_TEXT = `Từ ngày nào chẳng biết
+Thuyền nghe lời biển khơi
+Cánh hải âu, sóng biếc
+Đưa thuyền đi muôn nơi
+
+Lòng thuyền nhiều khát vọng
+Và tình biển bao la
+Thuyền đi hoài không mỏi
+Biển vẫn xa… còn xa
+
+Những đêm trăng hiền từ
+Biển như cô gái nhỏ
+Thầm thì gửi tâm tư
+Quanh mạn thuyền sóng vỗ
+
+Cũng có khi vô cớ
+Biển ào ạt xô thuyền
+(Vì tình yêu muôn thuở
+Có bao giờ đứng yên?)
+
+Chỉ có thuyền mới hiểu
+Biển mênh mông nhường nào
+Chỉ có biển mới biết
+Thuyền đi đâu, về đâu
+
+Những ngày không gặp nhau
+Biển bạc đầu thương nhớ
+Những ngày không gặp nhau
+Lòng thuyền đau – rạn vỡ
+
+Nếu từ giã thuyền rồi
+Biển chỉ còn sóng gió”
+
+Nếu phải cách xa anh
+Em chỉ còn bão tố.`;
+
+        let currentUserKey = "";
+        let currentDisplayName = "";
+
+        // Chuyển đổi giữa các màn hình
+        function showScreen(screenId) {
+            document.querySelectorAll('.card').forEach(el => el.classList.add('hidden'));
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        // Tạo mã định danh an toàn cho Firebase key từ tên người dùng
+        function sanitizeKey(str) {
+            return str.trim().toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]/g, "_");
+        }
+
+        // Kiểm tra tự động nếu trình duyệt đã lưu phiên đăng nhập trước đó
+        window.onload = async function() {
+            const savedKey = localStorage.getItem("tdsk_user_key");
+            const savedName = localStorage.getItem("tdsk_display_name");
+            if (savedKey && savedName) {
+                currentUserKey = savedKey;
+                currentDisplayName = savedName;
+                document.getElementById("login-status").classList.remove("hidden");
+                await checkUserRecord(savedKey, savedName);
+                document.getElementById("login-status").classList.add("hidden");
+            }
+        };
+
+        // Xử lý đăng nhập người dùng
+        async function handleLogin() {
+            const displayName = document.getElementById("display-name").value.trim();
+            const user = document.getElementById("login-user").value.trim();
+            const pass = document.getElementById("login-pass").value.trim();
+
+            if (!displayName) {
+                alert("Vui lòng nhập tên của bạn!");
+                return;
+            }
+            if (user !== "theodongsukien" || pass !== "1234") {
+                alert("Sai Name hoặc Mật khẩu!");
+                return;
+            }
+
+            currentDisplayName = displayName;
+            currentUserKey = sanitizeKey(displayName);
+
+            localStorage.setItem("tdsk_user_key", currentUserKey);
+            localStorage.setItem("tdsk_display_name", currentDisplayName);
+
+            document.getElementById("login-status").classList.remove("hidden");
+            await checkUserRecord(currentUserKey, currentDisplayName);
+            document.getElementById("login-status").classList.add("hidden");
+        }
+
+        // Kiểm tra trên Firebase xem tài khoản này đã chọn chưa
+        async function checkUserRecord(userKey, displayName) {
+            try {
+                const res = await fetch(`${DB_URL}/selections/${userKey}.json`);
+                const data = await res.json();
+
+                if (data && data.choice) {
+                    // Đã chọn trước đó -> khóa và hiện thẳng kết quả
+                    renderFinalResult(data.choice);
+                } else {
+                    // Chưa chọn -> vào màn hình bắt đầu
+                    document.getElementById("welcome-user").innerText = displayName;
+                    showScreen("start-screen");
+                }
+            } catch (err) {
+                alert("Lỗi kết nối Firebase! Hãy kiểm tra lại Rules (Read/Write: true) trên Firebase.");
+                console.error(err);
+            }
+        }
+
+        // Lưu lựa chọn lên Firebase
+        async function saveChoice(choiceCode) {
+            let choiceLabel = "";
+            if (choiceCode === "YES_BF_GF") choiceLabel = "Có (Đã có người yêu)";
+            if (choiceCode === "ACCEPT") choiceLabel = "Chưa -> Accept (Đồng ý)";
+            if (choiceCode === "NOT_AND_NOT") choiceLabel = "Chưa -> Not and Not (Từ chối)";
+
+            const payload = {
+                name: currentDisplayName,
+                account: "theodongsukien",
+                choice: choiceCode,
+                choiceText: choiceLabel,
+                timestamp: new Date().toLocaleString("vi-VN")
+            };
+
+            try {
+                await fetch(`${DB_URL}/selections/${currentUserKey}.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                renderFinalResult(choiceCode);
+            } catch (err) {
+                alert("Không thể lưu dữ liệu lên Firebase!");
+                console.error(err);
+            }
+        }
+
+        // Hiển thị kết quả tương ứng
+        function renderFinalResult(choiceCode) {
+            const container = document.getElementById("result-content");
+            if (choiceCode === "YES_BF_GF") {
+                container.innerHTML = `<div class="big-result-text">I'm sad, I'm so sad, she/he already has a boyfriend/girlfriend</div>`;
+            } else if (choiceCode === "ACCEPT") {
+                container.innerHTML = `
+                    <h2 style="margin-bottom: 12px;">Thuyền Và Biển</h2>
+                    <div class="poem-box">${POEM_TEXT}</div>
+                `;
+            } else if (choiceCode === "NOT_AND_NOT") {
+                container.innerHTML = `<div class="big-result-text">Yes, I already know everything.</div>`;
+            }
+            showScreen("result-screen");
+        }
+
+        // Đăng xuất để thử tài khoản/tên khác
+        function logout() {
+            localStorage.removeItem("tdsk_user_key");
+            localStorage.removeItem("tdsk_display_name");
+            document.getElementById("display-name").value = "";
+            document.getElementById("login-user").value = "";
+            document.getElementById("login-pass").value = "";
+            showScreen("login-screen");
+        }
+
+        // Xử lý đăng nhập Admin
+        function handleAdminLogin() {
+            const pass = document.getElementById("admin-pass").value.trim();
+            if (pass === "adminsv") {
+                document.getElementById("admin-pass").value = "";
+                showScreen("admin-panel-screen");
+                loadAdminData();
+            } else {
+                alert("Sai mật khẩu Admin!");
+            }
+        }
+
+        // Tải danh sách người đã chọn cho Admin
+        async function loadAdminData() {
+            const listEl = document.getElementById("admin-list");
+            listEl.innerHTML = "Đang tải dữ liệu từ Firebase...";
+            try {
+                const res = await fetch(`${DB_URL}/selections.json`);
+                const data = await res.json();
+
+                if (!data) {
+                    listEl.innerHTML = "<p style='text-align:center; color:#777;'>Chưa có ai tham gia chọn.</p>";
+                    return;
+                }
+
+                listEl.innerHTML = "";
+                Object.keys(data).forEach(key => {
+                    const item = data[key];
+                    const div = document.createElement("div");
+                    div.className = "admin-item";
+                    div.innerHTML = `
+                        <div>
+                            <strong>Tên: ${item.name}</strong><br>
+                            <span style="color:#d6336c; font-weight:600;">Đã chọn: ${item.choiceText}</span><br>
+                            <small style="color:#777;">Thời gian: ${item.timestamp || "N/A"}</small>
+                        </div>
+                        <button class="del-btn" onclick="deleteRecord('${key}')">Xóa</button>
+                    `;
+                    listEl.appendChild(div);
+                });
+            } catch (err) {
+                listEl.innerHTML = "Lỗi tải dữ liệu Firebase!";
+            }
+        }
+
+        // Xóa dữ liệu của 1 người (để họ có thể chọn lại nếu cần)
+        async function deleteRecord(key) {
+            if (!confirm("Bạn có chắc muốn xóa lựa chọn của người này?")) return;
+            await fetch(`${DB_URL}/selections/${key}.json`, { method: "DELETE" });
+            loadAdminData();
+        }
+    </script>
+</body>
+</html>
